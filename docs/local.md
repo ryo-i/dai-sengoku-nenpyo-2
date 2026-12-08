@@ -56,6 +56,19 @@ npm run studio
 - `User was denied access on the database`
 - `Invalid STUDIO_EMBED_BUILD ...`（詳細表示時に長いスタックが出る）
 
+## E2E の HTML レポート
+
+通常の `npm run test:e2e --workspace=apps/frontend` は、成否だけを出します。画面の HTML レポートが欲しいときだけ、次を実行します。
+
+```bash
+npm run test:e2e:report --workspace=apps/frontend
+npm exec --workspace=apps/frontend -- playwright show-report
+```
+
+レポートとスクリーンショットは `apps/frontend/playwright-report/` と `apps/frontend/test-results/` にでき、git には入りません。
+
+自動のスクリーンショットは、テスト終了時に見えている範囲だけです。ページ全体は `screenshot` の `fullPage`、クリックなどの前後は trace で残せます。いまのレポートコマンドは終了時の表示範囲だけを撮ります。trace は失敗して再実行したとき用で、`retries` が 0 なので通常は残りません。
+
 ## Storybook
 
 ```bash

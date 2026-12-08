@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:report": "E2E_SCREENSHOT=on playwright test --reporter=html",
     "test:e2e:ui": "playwright test --ui",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"*.json\"",
     "generate:api-types": "openapi-typescript ../backend/openapi.json -o src/lib/openapi.d.ts && prettier --write src/lib/openapi.d.ts",

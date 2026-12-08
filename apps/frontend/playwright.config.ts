@@ -7,6 +7,7 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3000",
     trace: "on-first-retry",
+    screenshot: process.env.E2E_SCREENSHOT === "on" ? "on" : "off",
   },
   webServer: {
     command: "npm run dev",
