@@ -4,7 +4,7 @@
 
 ## バックエンド
 
-機能モジュールの中を、プレゼンテーション層、ドメイン層、データアクセス層に分けます。Prisma はデータアクセス層だけが使います。
+機能モジュールの中を、プレゼンテーション層、ドメイン層、データアクセス層に分けます。Prisma はデータアクセス層だけが使います。機能をまたいで使う例外処理、検証、データベース接続は `common` や専用のモジュールに置き、他の機能の Service や Repository の中は import しません。HTTP の形は Controller、ユースケースは Service、問い合わせの形は Repository に置きます。Prisma の型は Repository の外に出しません。他の機能が必要なら、そのモジュールが公開した Service だけを使います。
 
 ```
 PersonsController → PersonsService → PersonsRepository → Prisma
@@ -20,7 +20,7 @@ PersonsController → PersonsService → PersonsRepository → Prisma
 
 ## フロントエンド
 
-Next.js の App Router はルーティングと metadata（OGP）に使います。人物一覧はブラウザから API を呼びます。画面の機能は `features/persons/` にまとめます。
+Next.js の App Router はルーティングと metadata（OGP）に使います。人物一覧はブラウザから API を呼びます。画面の機能は `features/persons/` にまとめます。feature をまたぐ UI は `components` に置き、そこから feature を import しません。`features` 同士は import しません。ページは各 feature の `index` だけを使います。サーバーで metadata を取るときだけ、`"use client"` の外にある API を直接 import します。
 
 ```
 Page → Feature（Component / Hook / API） → 共通 axios クライアント
