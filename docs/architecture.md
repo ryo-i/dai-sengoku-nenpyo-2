@@ -54,7 +54,7 @@ Swagger は `@nestjs/swagger` でコードから生成します。`POST /persons
 
 backend コンテナは、プロセスの起動前に `prisma migrate deploy` を実行します。適用済みの migration は再実行しません。新しい migration を作るときは `prisma migrate dev` を使います。
 
-`prisma/seed.ts` はローカル確認用です。`Person` を削除してから、織田信長、豊臣秀吉、徳川家康を入れます。起動時には実行しません。
+`prisma/seed.ts` はローカル確認用です。`Person` を削除してから、織田信長、豊臣秀吉、徳川家康を入れます。起動時には実行しません。起動中の API が使わない seed の読み取りは、`src` に置かず `apps/backend/prisma/` に置きます。
 
 ```bash
 docker compose exec backend npx prisma db seed
