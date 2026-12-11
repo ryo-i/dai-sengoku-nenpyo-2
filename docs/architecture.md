@@ -20,7 +20,11 @@ PersonsController → PersonsService → PersonsRepository → Prisma
 
 ## フロントエンド
 
-Next.js の App Router はルーティングと metadata（OGP）に使います。人物一覧はブラウザから API を呼びます。画面の機能は `features/persons/` にまとめます。feature をまたぐ UI は `components` に置き、そこから feature を import しません。`features` 同士は import しません。ページは各 feature の `index` だけを使います。サーバーで metadata を取るときだけ、`"use client"` の外にある API を直接 import します。
+Next.js の App Router はルーティングと metadata（OGP）に使います。人物一覧はブラウザから API を呼びます。
+
+画面の機能は `features/persons/` にまとめます。feature をまたぐ UI は `components` に置き、そこから feature を import しません。`features` 同士は import しません。ページは各 feature の `index` だけを使います。サーバーで metadata を取るときだけ、`"use client"` の外にある API を直接 import します。
+
+title と description はページの metadata に置きます。`og:title` と `og:description` も同じ文にします。画面の見出しと title は同じでなくてよいです。条件が URL にある一覧は、`generateMetadata` がパスとクエリから title と description を作ります。件数は使いません。ページ番号と、何件中の何件かは画面に残し、title と description には入れません。URL に名前が無い1件のページは、`generateMetadata` が API から名前を取ります。文章が決まっているページは metadata に直接書きます。
 
 ```
 Page → Feature（Component / Hook / API） → 共通 axios クライアント

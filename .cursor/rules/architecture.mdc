@@ -10,3 +10,4 @@ alwaysApply: true
 - バックエンドは `persons/` と同じく、Controller、Service、Repository の順にする。Prisma は Repository だけが使う。
 - フロントは `features/persons/` と同じ Bulletproof の feature にする。ページは App Router、見た目は Tailwind CSS。
 - seed の読み取りは `src` に置かず、`apps/backend/prisma/` に置く。起動中の API は import しない。
+- title と description はページの metadata に置く。`og:title` と `og:description` も同じ文にする。条件が URL にある一覧はパスとクエリから作り、ページ番号と件数は入れない。URL に名前が無い1件は API から取る。
