@@ -43,6 +43,8 @@ Neon 用の設定ファイルはありません。Vercel の Marketplace（ま�
 | `DATABASE_URL` | アプリが使うプール接続 |
 | `DATABASE_URL_UNPOOLED` | migration が使う直接接続 |
 
+本番の `/persons` が 500 になり、Runtime Logs に `Can't reach database server at 127.0.0.1:5432` と出るときは、`DATABASE_URL` が本番に反映されているかを先に確認します。変数が Preview にしか付いていなければ、**Storage → 対象の Neon DB → Projects → プロジェクト行の ⋮ → Update Project Connection** で **Environments** に Production を追加します。**Create Database Branch For Deployment** は Preview だけオンのままです。保存後、両方の変数に Production が付いたことを確認し、次の手順で再デプロイします。
+
 ## 環境変数を反映して再デプロイする
 
 変数を足しただけでは、公開中のデプロイは変わりません。
@@ -54,7 +56,7 @@ Neon 用の設定ファイルはありません。Vercel の Marketplace（ま�
 
 緑の ✓ のあと、公開 URL の `/persons` を開きます。成功するとステータスは 200 で、中身は `[]` です。画面は「人物一覧」の **0 名** です。サンプルの 3 人は、この時点では入っていません。
 
-Logs に SSL の警告が出ることがあります。接続に失敗したという意味ではありません。`/persons` が 200 なら、その警告は無視して構いません。
+Logs に `The SSL modes ... are treated as aliases for 'verify-full'` と出ることがあります。これは今後の `pg` の仕様変更を知らせる警告で、接続失敗ではありません。
 
 ## サンプルデータを 1 回だけ入れる
 
@@ -62,17 +64,27 @@ Logs に SSL の警告が出ることがあります。接続に失敗したと�
 
 Vercel の Sensitive な環境変数は、あとから値を表示できません。接続文字列は Neon の管理画面からコピーします。Vercel の Storage からそのプロジェクトを開けます。
 
-1. Neon の **Connect** を開きます。
+1. Vercel の Storage で対象の DB を開き、**Open in Neon** を押します。Neon の左上にある **Connect** を開き、本番ブランチを選びます。
 2. **Connection pooling** をオフにします。短い方が直接接続で、`DATABASE_URL_UNPOOLED` と同じです。オンにするとホスト名に `-pooler` が入り、アプリ用の `DATABASE_URL` になります。
 3. 表示が折り返されていても、`postgresql://` から末尾までが 1 本の文字列です。
-4. リポジトリを置いた Mac のターミナルで実行します。Cursor のターミナルでも、Mac のターミナルでも同じです。接続文字列はチャットやコミットに残しません。
+4. Node 22 で、`npm ci` 済みのリポジトリのルートから下のコマンドを、最後の `)` までまとめてターミナルに貼り付けて実行します。リポジトリの Prisma 6 を直接使い、seed が起動する `ts-node` も同じ `node_modules/.bin` から探します。
 
-```bash
-cd apps/backend
-DATABASE_URL='コピーした接続文字列' npx prisma db seed
-```
+   ```bash
+   (
+     cd apps/backend || exit 1
+     printf 'Neon の直接接続 URL: '
+     IFS= read -rs NEON_DATABASE_URL
+     printf '\n'
+     [ -n "$NEON_DATABASE_URL" ] || exit 1
+     PATH="$PWD/../../node_modules/.bin:$PATH" \
+       DATABASE_URL="$NEON_DATABASE_URL" ../../node_modules/.bin/prisma db seed
+   )
+   ```
 
-`The seed command has been executed.` と出れば完了です。公開 URL を開き直すと 3 名になります。
+5. コマンドを実行すると、ターミナルは `Neon の直接接続 URL:` と表示して入力を待ちます。**ここで初めて**、Neon からコピーした `postgresql://` で始まる URL だけを貼り付けて Enter を押します。引用符や `psql` コマンドは不要です。貼り付けても画面には何も表示されず、URL はシェルの履歴にも残りません。
+6. `The seed command has been executed.` と出れば完了です。公開 URL を開き直し、トップページに 3 名が表示されることを確認します。
+
+途中で `package.json#prisma` の非推奨警告や `pg` の SSL モードの警告が出ても、上の完了メッセージが出て 3 名が表示されれば seed は成功です。Prisma や `pg` のメジャーバージョンを上げるときに、seed の設定方法と SSL モードを見直します。
 
 画面や API で人を追加したあとに、このコマンドを再実行すると、その人も消えます。
 
