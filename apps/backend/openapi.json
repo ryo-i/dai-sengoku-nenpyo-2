@@ -79,8 +79,8 @@
     }
   },
   "info": {
-    "title": "NextNest API",
-    "description": "Next.js + NestJS starter kit API",
+    "title": "大戦国・年表 API",
+    "description": "人物の一覧と登録を返す API",
     "version": "1.0",
     "contact": {}
   },

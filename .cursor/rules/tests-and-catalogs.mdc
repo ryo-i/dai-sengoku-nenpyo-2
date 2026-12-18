@@ -1,0 +1,15 @@
+---
+description: テスト、Swagger、Storybook をいつ足すか
+alwaysApply: true
+---
+
+# テスト、Swagger、Storybook
+
+詳細は `docs/checks.md`。変更の種類で足すものを決める。毎回すべてを更新しない。
+
+- 直した不具合は、再発したら落ちるテストを同じ変更で足す。
+- seed のように HTTP が無い変更は、Jest の単体だけ。E2E は足さない。
+- HTTP の API を足すか、URL・JSON・ステータスを変えるときは、規則の Jest 単体と、そのルートの Jest E2E を同じ変更で書く。クエリや入力を足したら、正常系と一緒に不正値の 400 を見る。E2E は Prisma をモックし、実 DB には繋がない。ルートの E2E 漏れは、既存テストが通ると CI では落ちない。
+- フロントの部品やフックは Vitest。画面を足したら、表示部品（`*View`）、取得フック、読み込みとエラーのラッパーの Vitest を同じ変更で足す。title、description、OGP の規則を変えたら、その規則のテストを直す。操作できる要素は role と名前で取る。Playwright は、ユーザーが通る画面の流れを足したときだけ。実行はコミットでは行わず CI が行う。書いた E2E は API を差し替え、起動中の本物の応答は使わず、バックエンドの有無で結果を変えない。画面を足したら、対応する `e2e/*.spec.ts` に加え、その画面の表示部品（`*View`）の Storybook も同じ変更で足す。Vitest の漏れは、既存テストが通ると CI では落ちない。
+- `npm run generate:api` は、URL、リクエスト、レスポンス、ステータスが変わったとき。内部実装だけの変更では走らせない。生成した型は feature の `types/` から再エクスポートする。手書きの同じ型が残っていないかは `src/lib/feature-api-types.test.ts` が見る。
+- Storybook は、表示専用コンポーネントの見た目や状態が変わったとき。API、seed、データ取得だけでは足さない。既存ストーリーがある部品を直したら描画を確認する。CI は `storybook build` で描画できることを見る。

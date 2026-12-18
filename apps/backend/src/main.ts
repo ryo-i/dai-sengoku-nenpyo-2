@@ -5,6 +5,7 @@ import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { createOpenApiDocument } from './openapi/swagger.config';
+import { swaggerUiDistPath } from './openapi/swagger-ui-dist-path';
 
 dotenv.config();
 
@@ -21,7 +22,9 @@ async function bootstrap() {
     origin: process.env.FRONTEND_ORIGIN,
     credentials: true,
   });
-  SwaggerModule.setup('api', app, createOpenApiDocument(app));
+  SwaggerModule.setup('api', app, createOpenApiDocument(app), {
+    customSwaggerUiPath: swaggerUiDistPath(),
+  });
   await app.listen(process.env.PORT ?? process.env.BACKEND_PORT ?? 3001);
 }
 bootstrap().catch((error: unknown) => {

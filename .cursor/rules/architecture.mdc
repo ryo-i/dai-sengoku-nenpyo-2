@@ -1,5 +1,5 @@
 ---
-description: バックエンドの層、フロントの feature、seed の置き場所
+description: バックエンドの層、フロントの feature、API 型、docs の更新
 alwaysApply: true
 ---
 
@@ -9,5 +9,8 @@ alwaysApply: true
 
 - バックエンドは `persons/` と同じく、Controller、Service、Repository の順にする。Prisma は Repository だけが使う。
 - フロントは `features/persons/` と同じ Bulletproof の feature にする。ページは App Router、見た目は Tailwind CSS。
+- フロントの API 型は `features/*/types/` で `openapi.d.ts` から再エクスポートする。同じフィールドを手で書かない。
 - seed の読み取りは `src` に置かず、`apps/backend/prisma/` に置く。起動中の API は import しない。
 - title と description はページの metadata に置く。`og:title` と `og:description` も同じ文にする。条件が URL にある一覧はパスとクエリから作り、ページ番号と件数は入れない。URL に名前が無い1件は API から取る。
+- 画面や API を足すか、URL・公開範囲を変えたら、同じ変更で `docs/architecture.md` のパス、`docs/local.md` の URL 表、`docs/deploy.md` の公開 API 一覧を直す。スターター由来の題名や `Create Next App` を残さない。
+- CI は lint、backend / frontend / Storybook のビルド、OpenAPI 差分、単体、E2E を見る。検査を外すときは `docs/deploy.md` の「CI とデプロイ」も同じ変更で直す。

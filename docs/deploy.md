@@ -11,7 +11,7 @@
 
 フロントだけ Vercel、バックを Render にする分け方は、最初の公開先にはしません。Auth や Storage を Supabase に寄せるアプリ以外では、データベースは Neon にします。最初から全部を AWS に置くのは、いちばん後にします。
 
-GitHub を Vercel に接続しただけでは、フロントとバックはまとまりません。ルートの `vercel.json` が Services で `apps/frontend` と `apps/backend` を 1 つのプロジェクトにします。フレームワークは `nextjs` と `nestjs` と明示しています。`apps/frontend` には Vite、Storybook、Dockerfile もあるため、自動判定のままだとビルドが止まります。`/persons` と Swagger の `/api` はバックエンドへ、それ以外はフロントへ送ります。画面と API は同じホストになるので、Vercel の `NEXT_PUBLIC_API_URL` は `/` にします。
+GitHub を Vercel に接続しただけでは、フロントとバックはまとまりません。ルートの `vercel.json` が Services で `apps/frontend` と `apps/backend` を 1 つのプロジェクトにします。フレームワークは `nextjs` と `nestjs` と明示しています。`apps/frontend` には Vite、Storybook、Dockerfile もあるため、自動判定のままだとビルドが止まります。`/persons` と Swagger の `/api`、`/api-json` はバックエンドへ、それ以外はフロントへ送ります。画面と API は同じホストになるので、Vercel の `NEXT_PUBLIC_API_URL` は `/` にします。
 
 Neon 用の設定ファイルはありません。Vercel の Marketplace から Neon をこのプロジェクトに接続すると、`DATABASE_URL`（プール）と `DATABASE_URL_UNPOOLED`（直接接続）が入ります。Vercel 上のインストールでは `apps/backend/scripts/vercel-prisma.js` が `prisma generate` のあと、直接接続があればそれで `prisma migrate deploy` します。実行時の Prisma は Rust のクエリエンジンを使わず、`engineType = "client"` と `@prisma/adapter-pg` で接続します。クエリコンパイラの `query_compiler_bg.wasm` は動的に開かれるため、Vercel のファイルトレースには乗りません。Vercel 上のインストールでは、この WASM を `require` できる JavaScript に置き換えて Function へ同梱します。Docker、Render、AWS ではこの置き換えをせず、生成された WASM ファイルをそのまま使います。プレビュー用の分岐は Preview だけをオンにします。ローカルと Docker はこれまでどおり `DATABASE_URL` と、起動前の `docker-entrypoint.sh` です。
 
@@ -19,7 +19,7 @@ Neon 用の設定ファイルはありません。Vercel の Marketplace から 
 
 ## CI とデプロイ
 
-`.github/workflows/ci.yml` はテストだけを実行します。対象は `main` へのプッシュとプルリクエストです。依存関係のインストール、OpenAPI の差分確認、バックエンドとフロントの単体テストと e2e までで、デプロイのステップはありません。
+`.github/workflows/ci.yml` は lint、ビルド、テストを実行します。対象は `main` へのプッシュとプルリクエストです。依存関係のインストール、OpenAPI の差分確認、バックエンドとフロントの lint、Nest と Next と Storybook のビルド、バックエンドとフロントの単体テストと e2e までで、デプロイのステップはありません。最初の CI はスターターと同じくテストと OpenAPI 差分だけで、lint とビルドは Vercel 側に任せていました。未使用 import のようにテストは通っても本番ビルドが落ちる変更があるので、同じ検査を CI にも置きます。
 
 Vercel への公開は、GitHub 連携が同じプッシュを別に受け取って行います。Neon の migration と、Preview 用のデータベースブランチも、その Vercel のビルドの中で動きます。同じプッシュで両方が動き、片方の失敗はもう片方を止めません。
 
@@ -120,7 +120,7 @@ AWS の新規アカウントは、最大 $200 のクレジットを 6 か月か�
 
 ローカルの `.env` と `apps/backend/.env` は Git の対象外です。コミットしてよいのは `.env.example` の見本で、中身はローカル Docker の `postgres://user:password@...` です。Neon の接続文字列は、ドキュメントにもコミットにも書きません。Vercel では Sensitive にし、Production と Preview で値を分けます。変えたあとは再デプロイしないと、動いているデプロイには入りません。
 
-今の公開 URL からは、認証のない `GET /persons`、`POST /persons`、Swagger の `/api` を呼べます。ログインを足すまでは、この範囲を知っている人が一覧の取得と登録をできます。
+今の公開 URL からは、認証のない `GET /persons`、`POST /persons`、Swagger の `/api` と `/api-json` を呼べます。ログインを足すまでは、この範囲を知っている人が一覧の取得と登録をできます。
 
 認証を足すときは、次を一緒に置きます。
 

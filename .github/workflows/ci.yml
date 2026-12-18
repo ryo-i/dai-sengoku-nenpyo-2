@@ -28,6 +28,24 @@ jobs:
       - name: Check OpenAPI artifacts are up to date
         run: git diff --exit-code -- apps/backend/openapi.json apps/frontend/src/lib/openapi.d.ts
 
+      - name: Backend lint
+        run: npm run lint:ci --workspace=apps/backend
+
+      - name: Frontend lint
+        run: npm run lint --workspace=apps/frontend
+
+      - name: Backend build
+        run: npm run build --workspace=apps/backend
+
+      - name: Frontend build
+        run: npm run build --workspace=apps/frontend
+        env:
+          NEXT_PUBLIC_API_URL: /
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Storybook build
+        run: npm run build:storybook --workspace=apps/frontend
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
         working-directory: apps/frontend

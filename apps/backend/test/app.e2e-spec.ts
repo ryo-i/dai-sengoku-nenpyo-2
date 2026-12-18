@@ -14,10 +14,12 @@ describe('API (e2e)', () => {
           { id: 1, name: '織田信長' },
           { id: 2, name: '豊臣秀吉' },
         ]),
-        create: jest.fn().mockImplementation(({ data }) => ({
-          id: 3,
-          ...data,
-        })),
+        create: jest
+          .fn()
+          .mockImplementation(({ data }: { data: { name: string } }) => ({
+            id: 3,
+            ...data,
+          })),
       },
       $connect: jest.fn(),
       $disconnect: jest.fn(),

@@ -17,6 +17,7 @@
     { "source": "/persons/(.*)", "destination": { "service": "backend" } },
     { "source": "/api", "destination": { "service": "backend" } },
     { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/api-json", "destination": { "service": "backend" } },
     { "source": "/(.*)", "destination": { "service": "frontend" } }
   ]
 }

@@ -8,13 +8,15 @@
 - バックエンド: NestJS 11、TypeScript
 - DB: PostgreSQL 16、Prisma
 - API: OpenAPI からフロントの型を生成する。Swagger は `/api`
-- テスト: フロントは Vitest と Playwright、バックエンドは Jest
+- テスト: フロントは Vitest と Playwright、バックエンドは Jest。足す範囲は [docs/checks.md](docs/checks.md)
+- CI: GitHub Actions（`main` への push と PR で lint、ビルド、単体・E2E）。内容は [docs/deploy.md](docs/deploy.md#ci-とデプロイ)
 - 開発環境: Docker Compose
 
 ## ドキュメント
 
 - 起動、Swagger、Prisma Studio、Storybook: [docs/local.md](docs/local.md)
 - いまのコードの置き方: [docs/architecture.md](docs/architecture.md)
+- テスト、Swagger、Storybook をいつ更新するか: [docs/checks.md](docs/checks.md)
 - 年表の設計: [docs/design/policy.md](docs/design/policy.md)
 - デプロイ: [docs/deploy.md](docs/deploy.md)
 - ドキュメントの目次: [docs/index.md](docs/index.md)

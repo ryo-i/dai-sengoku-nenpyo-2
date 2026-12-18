@@ -1,3 +1,3 @@
 # テスト方針
 
-テスト全体の方針や進め方をまとめる
+テスト、Swagger、Storybook をいつ足すかは [checks.md](../checks.md) にあります。
