@@ -14,13 +14,13 @@
     "test:e2e:ui": "playwright test --ui",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"*.json\"",
     "generate:api-types": "openapi-typescript ../backend/openapi.json -o src/lib/openapi.d.ts && prettier --write src/lib/openapi.d.ts",
-    "storybook": "storybook dev -p 6006",
-    "build:storybook": "storybook build"
+    "storybook": "NODE_PATH=./node_modules storybook dev -p 6006 --disable-telemetry",
+    "build:storybook": "NODE_PATH=./node_modules storybook build --disable-telemetry"
   },
   "dependencies": {
-    "axios": "^1.21.0",
+    "axios": "^1.22.0",
     "dotenv": "^17.2.0",
-    "next": "^15.5.28",
+    "next": "^15.5.31",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sharp": "^0.35.5"
@@ -28,8 +28,9 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@playwright/test": "^1.62.1",
-    "@storybook/addon-essentials": "8.6.18",
-    "@storybook/react-vite": "8.6.18",
+    "@storybook/addon-essentials": "8.6.20",
+    "@storybook/react": "8.6.20",
+    "@storybook/react-vite": "8.6.20",
     "@tailwindcss/postcss": "^4.3.3",
     "@testing-library/jest-dom": "^6.4.8",
     "@testing-library/react": "^16.3.2",
@@ -43,7 +44,7 @@
     "openapi-typescript": "^7.13.0",
     "postcss": "^8.5.25",
     "prettier": "^3.6.2",
-    "storybook": "8.6.18",
+    "storybook": "8.6.20",
     "tailwindcss": "^4.3.3",
     "typescript": "^5",
     "vite": "^5.4.8",
